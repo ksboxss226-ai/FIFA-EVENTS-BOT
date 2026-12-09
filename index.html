@@ -4,31 +4,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
 <title>FIFA EVENTS BOT</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
-header{background:#087b52;padding:22px;text-align:center}
-header h2{margin:0}
-header p{margin:7px 0 0;font-size:12px}
-nav{display:flex;background:#1d293b}
-nav button{flex:1;padding:15px 5px;border:0;color:white;background:none;font-weight:bold}
-nav button.active{background:#087b52}
-main{padding:16px}
-section{display:none}
-section.active{display:block}
-.card{background:#1d293b;padding:15px;border-radius:12px;margin:12px 0}
-input,select{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px;background:#e8edf3}
-.action{width:100%;padding:13px;background:#087b52;color:white;border:0;border-radius:8px;font-weight:bold;margin-top:8px}
-.small{color:#aab7c8;font-size:12px}
-.green{color:#35d99b}
-.match{border-left:4px solid #087b52}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{background:#172438;padding:22px 16px;text-align:center}
+h1{font-size:23px;margin:0;color:#39d98a}
+header p{color:#aab8ca;font-size:12px}
+nav{display:flex;background:#172438;position:sticky;top:0}
+nav button{flex:1;padding:15px 3px;border:0;background:none;color:#bac8d9;font-weight:bold}
+nav button.active{color:#39d98a;border-bottom:3px solid #39d98a}
+main{padding:15px;max-width:650px;margin:auto}
+.panel{background:#1b2a40;padding:16px;border-radius:12px;margin-bottom:15px}
+h2{font-size:18px;color:#39d98a}
+input,select{width:100%;padding:13px;margin:8px 0;background:#101827;color:white;border:1px solid #40516a;border-radius:8px}
+.action{width:100%;padding:14px;background:#21b875;color:#071b12;font-weight:bold;border:0;border-radius:8px;margin-top:8px}
+.secondary{background:#30435e;color:white}
+.match{background:#22334b;padding:14px;border-radius:10px;margin:10px 0;border-left:4px solid #39d98a}
+.match strong{font-size:15px}
+.small{font-size:12px;color:#aab8ca}
+.result{padding:12px;background:#142d29;border-radius:8px;margin-top:12px}
+.hidden{display:none}
+.notice{color:#ffc96b;font-size:13px;line-height:1.5}
+footer{text-align:center;color:#8291a5;padding:20px;font-size:11px}
 </style>
 </head>
 <body>
+
 <header>
-<h2>⚽ FIFA EVENTS BOT</h2>
-<p>FOOTBALL ANALYSIS • BOOKIESAPI</p>
+<h1>⚽ FIFA EVENTS BOT</h1>
+<p>VERSION 11 • FOOTBALL ANALYSIS</p>
 </header>
 
 <nav>
@@ -38,114 +44,211 @@ input,select{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px;bac
 </nav>
 
 <main>
-<section id="events" class="active">
-<div class="card">
-<h3>📅 Matchs de football</h3>
-<p class="small">Matchs réels uniquement. U21 et réserves inclus.</p>
-<input type="date" id="date">
+
+<section id="events">
+<div class="panel">
+<h2>📅 Matchs disponibles</h2>
+<label>Date des matchs</label>
+<input type="date" id="matchDate">
 <button class="action" onclick="loadMatches()">Récupérer les matchs</button>
-<p id="status" class="small">En attente de connexion...</p>
+<p class="small" id="status">En attente de récupération.</p>
 </div>
-<div id="matches"></div>
-</section>
 
-<section id="analysis">
-<div class="card">
-<h3>📊 Analyse d'un match</h3>
-<input id="home" placeholder="Équipe domicile">
-<input id="away" placeholder="Équipe extérieure">
-<button class="action" onclick="analyze()">Analyser</button>
-<div id="result"></div>
+<div class="panel">
+<h2>Liste des événements</h2>
+<div id="matchList">
+<p class="small">Les matchs apparaîtront ici.</p>
+</div>
 </div>
 </section>
 
-<section id="settings">
-<div class="card">
-<h3>⚙️ Paramètres API</h3>
-<label>Clé BookiesAPI</label>
-<input id="apikey" type="password" placeholder="Entrer votre clé API">
+<section id="analysis" class="hidden">
+<div class="panel">
+<h2>📊 Analyse d'un match</h2>
+<label>Équipe domicile</label>
+<input id="home" placeholder="Exemple : Real Madrid">
+<label>Équipe extérieure</label>
+<input id="away" placeholder="Exemple : FC Barcelone">
+<button class="action" onclick="analyse()">Analyser le match</button>
+<div id="analysisResult"></div>
+</div>
+
+<div class="panel">
+<h2>Marchés étudiés</h2>
+<p class="small">1X2 • Double chance • BTTS • Over/Under</p>
+<p class="notice">Les analyses sont indicatives. Sans statistiques vérifiées, aucune probabilité ni prédiction certaine n'est affichée.</p>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="panel">
+<h2>⚙️ Configuration API</h2>
+<label>Clé API BookiesAPI</label>
+<input id="apiKey" type="password" placeholder="Entre ta clé API">
 <button class="action" onclick="saveKey()">Enregistrer la clé</button>
-<p class="small">La clé sera conservée sur cet appareil. Ne la partage pas.</p>
+<p id="keyStatus" class="small"></p>
 </div>
-<div class="card">
-<h3>À propos</h3>
-<p>FIFA EVENTS BOT</p>
-<p class="small">Version 11 • BookiesAPI</p>
-<p class="green">Projet Android en préparation</p>
+<div class="panel">
+<h2>Informations</h2>
+<p class="small">FIFA EVENTS BOT 11</p>
+<p class="small">Fournisseur : BookiesAPI</p>
+<p class="small">Version Android en préparation.</p>
 </div>
 </section>
+
 </main>
 
+<footer>FIFA EVENTS BOT • 2026</footer>
+
 <script>
-function showTab(id,btn){
-document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-btn.classList.add('active');
+let matches=[];
+
+const today=new Date();
+document.getElementById("matchDate").value=
+today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+
+document.getElementById("apiKey").value=
+localStorage.getItem("fifa_api_key")||"";
+
+function showTab(id,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
 }
 
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-
 function saveKey(){
-let k=document.getElementById('apikey').value.trim();
-if(!k){alert("Entre ta clé API");return;}
-localStorage.setItem('fifa_api_key',k);
-alert("Clé enregistrée sur cet appareil.");
+let key=document.getElementById("apiKey").value.trim();
+if(!key){alert("Entre une clé API.");return;}
+localStorage.setItem("fifa_api_key",key);
+document.getElementById("keyStatus").textContent="Clé enregistrée sur cet appareil.";
+}
+
+function getTeam(m,side){
+return m[side] || m[side+"_name"] || m[side+"_team"] || "";
+}
+
+function getLeague(m){
+return m.league || m.league_name || "Championnat";
 }
 
 function loadMatches(){
-let date=document.getElementById('date').value;
-let status=document.getElementById('status');
-status.textContent="Chargement des événements...";
-document.getElementById('matches').innerHTML="";
-let key=localStorage.getItem('fifa_api_key')||"";
-if(!key){status.textContent="Ajoute d'abord ta clé API dans Paramètres.";return;}
-if(window.Android && Android.getMatches){
+let key=localStorage.getItem("fifa_api_key");
+let date=document.getElementById("matchDate").value;
+let status=document.getElementById("status");
+
+if(!key){
+status.textContent="Ajoute d'abord ta clé API dans Paramètres.";
+return;
+}
+
+if(!date){
+status.textContent="Choisis une date.";
+return;
+}
+
+if(typeof Android==="undefined" ||
+typeof Android.getMatches!=="function"){
+status.textContent="Connexion Android nécessaire. La récupération sera disponible dans l'application installée.";
+return;
+}
+
+status.textContent="Récupération en cours...";
+
 try{
 let response=Android.getMatches(date,key);
-let data=JSON.parse(response);
-displayMatches(data);
-}catch(e){status.textContent="Erreur de récupération : "+e.message;}
-}else{
-status.textContent="Connexion Android nécessaire. La version APK utilisera le moteur BookiesAPI.";
+let data=typeof response==="string"?JSON.parse(response):response;
+
+let list=data.games_pre || data.games || data.events || [];
+
+matches=list.filter(m=>{
+let league=String(getLeague(m)).toLowerCase();
+let home=String(getTeam(m,"home")).toLowerCase();
+let away=String(getTeam(m,"away")).toLowerCase();
+
+return home && away &&
+!league.includes("esoccer") &&
+!league.includes("e-soccer") &&
+!league.includes("virtual") &&
+!league.includes("cyber") &&
+!home.includes("esoccer") &&
+!away.includes("esoccer");
+});
+
+displayMatches();
+
+}catch(e){
+status.textContent="Erreur de récupération : "+e.message;
 }
 }
 
-function displayMatches(data){
-let games=data.games_pre||data.games||data.events||[];
-if(!Array.isArray(games)){games=[];}
-let output=document.getElementById('matches');
-if(!games.length){
-document.getElementById('status').textContent="Aucun match trouvé pour cette date.";
+function displayMatches(){
+let container=document.getElementById("matchList");
+document.getElementById("status").textContent=
+matches.length+" match(s) réel(s) trouvé(s).";
+
+container.innerHTML="";
+
+if(matches.length===0){
+container.innerHTML="<p class='small'>Aucun match trouvé pour cette date.</p>";
 return;
 }
-document.getElementById('status').textContent=games.length+" événements reçus.";
-games.forEach(g=>{
-let name=g.league||g.league_name||"Championnat";
-let home=g.home||g.home_name||g.home_team||"Équipe 1";
-let away=g.away||g.away_name||g.away_team||"Équipe 2";
-let div=document.createElement('div');
-div.className="card match";
-let h=document.createElement('h4');
-h.textContent=name;
-let p=document.createElement('p');
-p.textContent=home+" - "+away;
-div.append(h,p);
-output.appendChild(div);
+
+matches.forEach((m,i)=>{
+let home=getTeam(m,"home");
+let away=getTeam(m,"away");
+
+let card=document.createElement("div");
+card.className="match";
+
+let title=document.createElement("strong");
+title.textContent=home+" VS "+away;
+
+let league=document.createElement("p");
+league.className="small";
+league.textContent=getLeague(m);
+
+let btn=document.createElement("button");
+btn.className="action";
+btn.textContent="Analyser ce match";
+btn.onclick=()=>{
+document.getElementById("home").value=home;
+document.getElementById("away").value=away;
+showTab("analysis",document.querySelectorAll("nav button")[1]);
+};
+
+card.append(title,league,btn);
+container.appendChild(card);
 });
 }
 
-function analyze(){
-let h=document.getElementById('home').value.trim();
-let a=document.getElementById('away').value.trim();
-if(!h||!a){alert("Entre les deux équipes.");return;}
-document.getElementById('result').innerHTML=
-"<p>Match : "+escapeText(h)+" - "+escapeText(a)+"</p>"+
-"<p class='green'>Analyse en attente des données statistiques.</p>"+
-"<p class='small'>Aucun pronostic fiable ne peut être calculé sans statistiques vérifiées.</p>";
+function analyse(){
+let home=document.getElementById("home").value.trim();
+let away=document.getElementById("away").value.trim();
+let result=document.getElementById("analysisResult");
+
+if(!home||!away){
+result.textContent="Entre les deux équipes.";
+return;
 }
-function escapeText(s){
-return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+result.innerHTML="";
+
+let box=document.createElement("div");
+box.className="result";
+
+let title=document.createElement("strong");
+title.textContent=home+" VS "+away;
+
+let p=document.createElement("p");
+p.textContent="Match sélectionné. Les statistiques historiques, la forme récente et les confrontations directes doivent être vérifiées avant de produire un pronostic.";
+
+let note=document.createElement("p");
+note.className="small";
+note.textContent="Aucune donnée statistique vérifiée disponible pour cette analyse.";
+
+box.append(title,p,note);
+result.appendChild(box);
 }
 </script>
 </body>
