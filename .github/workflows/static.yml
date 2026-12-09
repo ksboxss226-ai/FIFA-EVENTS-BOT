@@ -1,43 +1,89 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+
+name: FIFA EVENTS BOT - Donnees et Pages
 
 on:
-  # Runs on pushes targeting the default branch
+  workflow_dispatch:
   push:
     branches: ["main"]
+  schedule:
+    - cron: "*/30 * * * *"
 
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
-
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Recuperer le projet
         uses: actions/checkout@v4
-      - name: Setup Pages
+
+      - name: Preparer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Recuperer les matchs BookiesAPI
+        env:
+          BOOKIESAPI_LOGIN: ${{ secrets.BOOKIESAPI_LOGIN }}
+          BOOKIESAPI_TOKEN: ${{ secrets.BOOKIESAPI_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, json, pathlib, urllib.parse, urllib.request
+
+          login = os.environ["BOOKIESAPI_LOGIN"]
+          token = os.environ["BOOKIESAPI_TOKEN"]
+
+          if not login or not token:
+              raise SystemExit("Identifiants BookiesAPI manquants")
+
+          params = {
+              "login": login,
+              "token": token,
+              "task": "predata",
+              "sport": "soccer",
+              "day": "today"
+          }
+
+          url = "https://bookiesapi.com/api/demo/get.php?" + urllib.parse.urlencode(params)
+          request = urllib.request.Request(url, headers={"User-Agent": "FIFA-EVENTS-BOT/11"})
+
+          with urllib.request.urlopen(request, timeout=60) as response:
+              raw = response.read().decode("utf-8")
+
+          data = json.loads(raw)
+
+          if isinstance(data, dict) and data.get("error"):
+              raise SystemExit("BookiesAPI a retourne une erreur")
+
+          pathlib.Path("data").mkdir(exist_ok=True)
+          pathlib.Path("data/matches.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+
+          print("Donnees de matchs recuperees avec succes.")
+          PY
+
+      - name: Preparer GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload artifact
+
+      - name: Envoyer les fichiers du site
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
-      - name: Deploy to GitHub Pages
+          path: "."
+
+      - name: Publier le site
         id: deployment
         uses: actions/deploy-pages@v5
+        
